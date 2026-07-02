@@ -5,10 +5,15 @@ defprotocol CSV.Encode do
   """
 
   @doc """
+  The encode function to implement, using the default env.
+  """
+  def encode(data)
+
+  @doc """
   The encode function to implement, gets passed the data and env as a keyword
   list containing the currently used separator and delimiter.
   """
-  def encode(data, env \\ [])
+  def encode(data, env)
 end
 
 defimpl CSV.Encode, for: Any do
