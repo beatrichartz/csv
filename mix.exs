@@ -47,7 +47,7 @@ defmodule CSV.Mixfile do
   defp deps do
     [
       {:dialyxir, "~> 1.3.0", only: [:dev, :test], runtime: false},
-      {:credo, "~> 1.6.0", only: [:dev, :test], runtime: false},
+      credo_dep(),
       {:excoveralls, "~> 0.15", only: :test},
       {:benchfella, ">= 0.0.0", only: :bench},
       {:eflame, "~> 1.0", only: :bench},
@@ -56,6 +56,16 @@ defmodule CSV.Mixfile do
       {:inch_ex, "~> 0.5", only: :docs},
       {:earmark, "~> 1.4", only: :docs}
     ]
+  end
+
+  # Credo 1.7 requires Elixir >= 1.13; fall back to 1.6 on older versions so
+  # the full CI matrix (down to Elixir 1.8) can still resolve dependencies.
+  defp credo_dep do
+    if Version.match?(System.version(), ">= 1.13.0") do
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
+    else
+      {:credo, "~> 1.6.0", only: [:dev, :test], runtime: false}
+    end
   end
 
   defp docs do
