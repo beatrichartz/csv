@@ -57,6 +57,25 @@ defmodule DecodingTests.ParserTest do
     assert result == [ok: ["a", "be"], ok: ["c", "d"]]
   end
 
+  test "parses strings that contain \\r without \\n" do
+    1..25
+    |> Enum.each(fn size ->
+      stream = "a,be\rc,d\r\ne,f\r\rg\rh\ni,\"j\"\rk,l" |> to_byte_stream(size)
+      result = Parser.parse(stream) |> Enum.to_list()
+
+      assert result == [
+               ok: ["a", "be"],
+               ok: ["c", "d"],
+               ok: ["e", "f"],
+               ok: [""],
+               ok: ["g"],
+               ok: ["h"],
+               ok: ["i", "j"],
+               ok: ["k", "l"]
+             ]
+    end)
+  end
+
   test "parses byte partitioned strings that separate \\r and \\n" do
     stream = ["a,be\r", "\n\"c\"\"\",d"] |> to_stream
     result = Parser.parse(stream) |> Enum.to_list()
