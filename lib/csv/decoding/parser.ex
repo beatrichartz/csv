@@ -230,6 +230,23 @@ defmodule CSV.Decoding.Parser do
   end
 
   defp parse_to_end(
+         {rows, {fields, partial_field, {:row_closing, _, line}, leftover}},
+         escape_character,
+         token_pattern,
+         field_transform,
+         last_sequence
+       ) do
+    # The last row follows a carriage return that isn't part of a \r\n
+    parse_to_end(
+      {rows, {fields, partial_field, {:open, 0, line}, leftover}},
+      escape_character,
+      token_pattern,
+      field_transform,
+      last_sequence
+    )
+  end
+
+  defp parse_to_end(
          {rows,
           {fields, partial_field,
            {:escape_closing, previous_token_position, field_start_position, _, line},
@@ -666,13 +683,13 @@ defmodule CSV.Decoding.Parser do
   defp parse_byte_sequence(
          sequence,
          rows,
-         {fields, partial_field, {:row_closing, _, line}},
+         {fields, partial_field, {:row_closing, row_end_position, line}},
          [{token_position, token_length} | tokens],
          {escape, escape_max_lines},
          field_transform
        ) do
     case binary_part(sequence, token_position, token_length) do
-      @newline ->
+      @newline when token_position == row_end_position ->
         parse_byte_sequence(
           sequence,
           rows,
@@ -686,7 +703,7 @@ defmodule CSV.Decoding.Parser do
         parse_byte_sequence(
           sequence,
           rows,
-          {fields, partial_field, {:open, 0, line}},
+          {fields, partial_field, {:open, row_end_position, line}},
           [{token_position, token_length} | tokens],
           {escape, escape_max_lines},
           field_transform
